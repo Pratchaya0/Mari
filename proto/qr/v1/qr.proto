@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package qr.v1;
+
+option go_package = "github.com/mari-labs/wallet/proto/gen/go/qr/v1;qrv1";
+
+import "google/protobuf/timestamp.proto";
+
+service QrService {
+  rpc GeneratePayment(GeneratePaymentRequest) returns (GeneratePaymentResponse);
+  rpc DecodePayload(DecodePayloadRequest) returns (DecodePayloadResponse);
+}
+
+message GeneratePaymentRequest {
+  uint32 chain_id = 1;
+  string address = 2;
+  string amount = 3;
+  string token_contract = 4;
+  string memo = 5;
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+message GeneratePaymentResponse {
+  string payload = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message DecodePayloadRequest {
+  string payload = 1;
+}
+
+message DecodePayloadResponse {
+  string type = 1;
+  uint32 chain_id = 2;
+  string address = 3;
+  string amount = 4;
+  string token_contract = 5;
+  string memo = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  bool expired = 8;
+}
+

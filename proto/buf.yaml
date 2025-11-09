@@ -1,0 +1,12 @@
+version: v1
+
+name: buf.build/mari-wallet/proto
+
+lint:
+  use:
+    - DEFAULT
+
+breaking:
+  use:
+    - FILE
+

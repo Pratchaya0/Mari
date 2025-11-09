@@ -1,0 +1,119 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    command:
+      - redis-server
+      - "--save"
+      - ""
+      - "--appendonly"
+      - "no"
+    ports:
+      - "6379:6379"
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.55
+    environment:
+      COLLECTOR_ZIPKIN_HTTP_PORT: 9411
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+      - "4317:4317"
+      - "4318:4318"
+
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    environment:
+      APP_NAME: auth-service
+      GRPC_ADDR: ":50051"
+      AUTH_MAGIC_LINK_TTL: 15m
+      REDIS_ADDR: "redis:6379"
+      POSTGRES_URL: "postgres://wallet:wallet@postgres:5432/wallet?sslmode=disable"
+      EMAIL_PROVIDER: smtp
+      EMAIL_FROM: "no-reply@mariwallet.dev"
+      EMAIL_LOGIN_URL: "http://localhost:8080/login"
+      SMTP_HOST: "mailhog"
+      SMTP_PORT: "1025"
+    depends_on:
+      - postgres
+      - redis
+      - mailhog
+    ports:
+      - "50051:50051"
+
+  qr:
+    build:
+      context: .
+      dockerfile: services/qr/Dockerfile
+    environment:
+      APP_NAME: qr-service
+      GRPC_ADDR: ":50052"
+    ports:
+      - "50052:50052"
+
+  wallet:
+    build:
+      context: .
+      dockerfile: services/wallet/Dockerfile
+    environment:
+      APP_NAME: wallet-service
+      GRPC_ADDR: ":50053"
+      POSTGRES_URL: "postgres://wallet:wallet@postgres:5432/wallet?sslmode=disable"
+    depends_on:
+      - postgres
+    ports:
+      - "50053:50053"
+
+  notification:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    environment:
+      APP_NAME: notification-service
+      GRPC_ADDR: ":50054"
+      EMAIL_FROM: "no-reply@mariwallet.dev"
+    ports:
+      - "50054:50054"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      APP_NAME: gateway-service
+      HTTP_ADDR: ":8080"
+      AUTH_SERVICE_ADDR: "auth:50051"
+      QR_SERVICE_ADDR: "qr:50052"
+      WALLET_SERVICE_ADDR: "wallet:50053"
+      NOTIFICATION_SERVICE_ADDR: "notification:50054"
+    depends_on:
+      - auth
+      - qr
+      - wallet
+      - notification
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
+

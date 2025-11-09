@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet
+  namespace: mari-wallet-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wallet
+  template:
+    metadata:
+      labels:
+        app: wallet
+    spec:
+      containers:
+        - name: wallet
+          image: ghcr.io/mari-labs/wallet-service:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_NAME
+              value: wallet-service
+            - name: GRPC_ADDR
+              valueFrom:
+                configMapKeyRef:
+                  name: mari-wallet-config
+                  key: wallet-grpc-addr
+            - name: POSTGRES_URL
+              valueFrom:
+                secretKeyRef:
+                  name: mari-wallet-secrets
+                  key: postgres-url
+          ports:
+            - containerPort: 50053
+          readinessProbe:
+            tcpSocket:
+              port: 50053
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wallet
+  namespace: mari-wallet-dev
+spec:
+  selector:
+    app: wallet
+  ports:
+    - port: 50053
+      targetPort: 50053
+

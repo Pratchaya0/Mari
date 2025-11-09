@@ -1,0 +1,10 @@
+go 1.22
+
+use (
+	./proto
+	./services/auth
+	./services/gateway
+	./services/notification
+	./services/qr
+	./services/wallet
+)

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/mari-labs/wallet/proto/gen/go/auth/v1;authv1";
+
+import "google/protobuf/timestamp.proto";
+
+service AuthService {
+  rpc RequestMagicLink(RequestMagicLinkRequest) returns (RequestMagicLinkResponse);
+  rpc ExchangeMagicLink(ExchangeMagicLinkRequest) returns (ExchangeMagicLinkResponse);
+}
+
+message RequestMagicLinkRequest {
+  string email = 1;
+}
+
+message RequestMagicLinkResponse {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message ExchangeMagicLinkRequest {
+  string token = 1;
+}
+
+message ExchangeMagicLinkResponse {
+  string email = 1;
+}
+

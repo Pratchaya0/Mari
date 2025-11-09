@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package wallet.v1;
+
+option go_package = "github.com/mari-labs/wallet/proto/gen/go/wallet/v1;walletv1";
+
+import "google/protobuf/timestamp.proto";
+
+service WalletService {
+  rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+  rpc ListTransactions(ListTransactionsRequest) returns (ListTransactionsResponse);
+  rpc CreateTransfer(CreateTransferRequest) returns (CreateTransferResponse);
+}
+
+message GetBalanceRequest {
+  string user_id = 1;
+}
+
+message AssetBalance {
+  string asset = 1;
+  string amount = 2;
+}
+
+message GetBalanceResponse {
+  repeated AssetBalance balances = 1;
+}
+
+message ListTransactionsRequest {
+  string user_id = 1;
+  uint32 page_size = 2;
+  string page_token = 3;
+}
+
+message Transaction {
+  string id = 1;
+  string asset = 2;
+  string amount = 3;
+  string direction = 4; // credit / debit
+  string status = 5;
+  string counterparty = 6;
+  string memo = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message ListTransactionsResponse {
+  repeated Transaction transactions = 1;
+  string next_page_token = 2;
+}
+
+message CreateTransferRequest {
+  string user_id = 1;
+  string asset = 2;
+  string amount = 3;
+  string destination = 4;
+  string memo = 5;
+}
+
+message CreateTransferResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
+
